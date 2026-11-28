@@ -3,7 +3,7 @@ Tags: ai chatbot, chatbot, customer support, documentation, knowledge base
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,11 +25,11 @@ ChattyBox indexes the public content you choose in your ChattyBox account. The h
 
 == External services ==
 
-Activating the plugin does not contact ChattyBox. After a site administrator saves a public widget key and enables loading, the visitor’s browser downloads the service’s JavaScript from `https://chattybox.ai/widget.js` (or the script URL the administrator chose). This is the chat interface; the plugin does not download or install WordPress updates from ChattyBox.
+Activating the plugin does not contact ChattyBox. After a site administrator saves a public widget key and enables loading, the visitor’s browser downloads the service’s chat interface from `https://chattybox.ai/widget.js`. This is the only widget script the plugin enqueues. The plugin does not download or install WordPress updates from ChattyBox.
 
 Before a visitor asks a question, the widget contacts `https://adorable-woodpecker-629.convex.site` for project configuration using the public key. It may also request interface translations for the selected language and load the project's configured icon. Request hosts receive normal connection information such as IP address and browser headers.
 
-When the visitor sends a message, the widget sends the question, public key, conversation identifier (for follow-ups), language and current page context to the `/chat` endpoint on that same API host. ChattyBox processes the message with relevant indexed content and model providers and stores conversations with the project. The plugin does not store visitor messages in WordPress. Changing the script URL does not change the plugin's API endpoint.
+When the visitor sends a message, the widget sends the question, public key, conversation identifier (for follow-ups), language and current page context to the `/chat` endpoint on that same API host. ChattyBox processes the message with relevant indexed content and model providers and stores conversations with the project. The plugin does not store visitor messages in WordPress.
 
 The hosted chat window includes a linked “Powered by ChattyBox” footer on Free. Starter, Pro and Business can turn it off under Customize > ChattyBox branding. The plugin does not add a separate credit to your WordPress theme.
 
@@ -64,7 +64,11 @@ Yes. Use the `chattybox_load_widget` filter in your theme or another plugin to r
 
 = What data does the plugin store? =
 
-The plugin stores its public widget API key, script URL, enabled state, and optional locale in the WordPress options table. Visitor questions are sent by the widget to ChattyBox and are not stored by this plugin.
+The plugin saves its public widget API key, enabled state, and optional locale in the WordPress options table. Visitor questions are sent by the widget to ChattyBox and are not stored by this plugin.
+
+= What if I previously set a custom script URL? =
+
+Sites using the default script keep their existing settings. If you used a preview or self-hosted URL, the plugin pauses the widget on upgrade. In Settings > ChattyBox, check your public key, enable the official hosted widget and save, or leave it disabled and save. Saving removes the old URL. Clear your page cache after upgrading so cached pages no longer reference the old script.
 
 == Screenshots ==
 
@@ -72,6 +76,9 @@ The plugin stores its public widget API key, script URL, enabled state, and opti
 2. A visitor asks about sticky posts in a WordPress demo and receives an answer linked to the public WordPress documentation article.
 
 == Changelog ==
+
+= 0.2.2 =
+* Use only the official ChattyBox widget script. Pause installations using a different script until an administrator chooses to enable the hosted widget.
 
 = 0.2.1 =
 * Explain the hosted service, external requests and plan branding before enablement.

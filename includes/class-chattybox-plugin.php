@@ -96,7 +96,6 @@ final class ChattyBox_Plugin {
 		return array(
 			'enabled'    => false,
 			'api_key'    => '',
-			'script_url' => self::DEFAULT_SCRIPT_URL,
 			'locale'     => '',
 		);
 	}
@@ -112,7 +111,23 @@ final class ChattyBox_Plugin {
 			$stored = array();
 		}
 
-		return wp_parse_args( $stored, self::defaults() );
+		// Keep script_url available to existing route filters without saving it.
+		$settings = wp_parse_args( $stored, self::defaults() + array( 'script_url' => self::DEFAULT_SCRIPT_URL ) );
+		if ( self::has_custom_loader( $stored ) ) {
+			// Do not switch a site's service on upgrade without a fresh opt-in.
+			$settings['enabled'] = false;
+		}
+		return $settings;
+	}
+
+	/**
+	 * Did an older version specify a different script?
+	 *
+	 * @param array $settings Saved settings or settings posted by an old form.
+	 * @return bool
+	 */
+	private static function has_custom_loader( $settings ) {
+		return array_key_exists( 'script_url', $settings ) && self::DEFAULT_SCRIPT_URL !== $settings['script_url'];
 	}
 
 	/**
@@ -155,14 +170,6 @@ final class ChattyBox_Plugin {
 		);
 
 		add_settings_field(
-			'chattybox_script_url',
-			__( 'Widget script URL', 'chattybox' ),
-			array( $this, 'render_script_url_field' ),
-			self::PAGE_SLUG,
-			'chattybox_connection'
-		);
-
-		add_settings_field(
 			'chattybox_locale',
 			__( 'Widget language override', 'chattybox' ),
 			array( $this, 'render_locale_field' ),
@@ -200,18 +207,15 @@ final class ChattyBox_Plugin {
 		$clean['enabled'] = ! empty( $input['enabled'] );
 		$clean['api_key'] = $this->sanitize_api_key( $input['api_key'] ?? '' );
 
-		$script_url = trim( wp_unslash( (string) ( $input['script_url'] ?? self::DEFAULT_SCRIPT_URL ) ) );
-		if ( '' === $script_url ) {
-			$script_url = self::DEFAULT_SCRIPT_URL;
+		if ( self::has_custom_loader( $input ) ) {
+			$clean['enabled'] = false;
+			add_settings_error(
+				self::OPTION_NAME,
+				'custom_loader_removed',
+				__( 'Custom widget scripts are no longer supported. The widget is off. Review the hosted service before enabling it.', 'chattybox' ),
+				'warning'
+			);
 		}
-
-		$clean['script_url'] = $this->sanitize_url_setting(
-			$script_url,
-			$current['script_url'] ?: self::DEFAULT_SCRIPT_URL,
-			__( 'The widget script URL must use HTTPS. HTTP is only allowed for localhost development URLs.', 'chattybox' ),
-			'script_url'
-		);
-
 		$clean['locale'] = $this->sanitize_locale( $input['locale'] ?? '', $current['locale'] );
 
 		if ( $clean['enabled'] && '' === $clean['api_key'] ) {
@@ -255,7 +259,7 @@ final class ChattyBox_Plugin {
 
 		wp_enqueue_script(
 			self::SCRIPT_HANDLE,
-			$settings['script_url'],
+			self::DEFAULT_SCRIPT_URL,
 			array(),
 			CHATTYBOX_VERSION,
 			true
@@ -415,7 +419,7 @@ final class ChattyBox_Plugin {
 			<?php echo esc_html__( 'Load the hosted ChattyBox widget for visitors', 'chattybox' ); ?>
 		</label>
 		<p class="description">
-			<?php esc_html_e( 'When enabled with a key, visitors’ browsers contact the script host and ChattyBox for configuration before a question is asked. Questions, conversation identifiers, language and page context are sent to ChattyBox when visitors chat. Exclude sensitive pages or gate loading if visitor consent is required.', 'chattybox' ); ?>
+			<?php esc_html_e( 'When enabled with a key, visitors’ browsers load https://chattybox.ai/widget.js and contact the ChattyBox API for configuration before a question is asked. Questions, conversation identifiers, language and page context are sent to ChattyBox when visitors chat. Exclude sensitive pages or gate loading if visitor consent is required.', 'chattybox' ); ?>
 			<a href="https://chattybox.ai/privacy/"><?php esc_html_e( 'Privacy policy', 'chattybox' ); ?></a> ·
 			<a href="https://chattybox.ai/terms/"><?php esc_html_e( 'Terms of service', 'chattybox' ); ?></a>
 		</p>
@@ -441,22 +445,6 @@ final class ChattyBox_Plugin {
 	}
 
 	/**
-	 * Render the widget script URL field.
-	 *
-	 * @return void
-	 */
-	public function render_script_url_field() {
-		$settings = self::get_settings();
-		$this->render_text_input(
-			'script_url',
-			$settings['script_url'],
-			__( 'Leave the hosted URL unless ChattyBox has given you a preview or self-hosted loader URL.', 'chattybox' ),
-			self::DEFAULT_SCRIPT_URL,
-			'url'
-		);
-	}
-
-	/**
 	 * Render the optional locale override field.
 	 *
 	 * @return void
@@ -478,13 +466,11 @@ final class ChattyBox_Plugin {
 	 * @param string $value       Current value.
 	 * @param string $description Field description.
 	 * @param string $placeholder Placeholder value.
-	 * @param string $type        HTML input type.
 	 * @return void
 	 */
-	private function render_text_input( $key, $value, $description, $placeholder, $type = 'text' ) {
+	private function render_text_input( $key, $value, $description, $placeholder ) {
 		printf(
-			'<input type="%1$s" class="regular-text" id="chattybox-%2$s" name="%3$s[%2$s]" value="%4$s" placeholder="%5$s" autocomplete="off" />',
-			esc_attr( $type ),
+			'<input type="text" class="regular-text" id="chattybox-%1$s" name="%2$s[%1$s]" value="%3$s" placeholder="%4$s" autocomplete="off" />',
 			esc_attr( $key ),
 			esc_attr( self::OPTION_NAME ),
 			esc_attr( $value ),
@@ -504,13 +490,17 @@ final class ChattyBox_Plugin {
 		}
 
 		$settings = self::get_settings();
-		if ( ! $settings['enabled'] || '' !== $settings['api_key'] ) {
+		if ( self::has_custom_loader( $settings ) ) {
+			$message = __( 'Your previous ChattyBox settings used a custom script. The widget is off. In Settings → ChattyBox, enable and save to use the official hosted widget, or leave it off and save. Clear any page cache to remove old widget tags.', 'chattybox' );
+		} elseif ( $settings['enabled'] && '' === $settings['api_key'] ) {
+			$message = __( 'ChattyBox is enabled but still needs a public widget API key.', 'chattybox' );
+		} else {
 			return;
 		}
 
 		printf(
 			'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
-			esc_html__( 'ChattyBox is enabled but still needs a public widget API key.', 'chattybox' ),
+			esc_html( $message ),
 			esc_url( $this->settings_url() ),
 			esc_html__( 'Open settings', 'chattybox' )
 		);
@@ -525,30 +515,6 @@ final class ChattyBox_Plugin {
 	private function sanitize_api_key( $value ) {
 		$key = sanitize_text_field( wp_unslash( (string) $value ) );
 		return substr( trim( $key ), 0, 255 );
-	}
-
-	/**
-	 * Sanitize the optional widget script URL and preserve the last valid value.
-	 *
-	 * @param mixed  $value         Submitted URL.
-	 * @param string $fallback      Last valid URL.
-	 * @param string $error_message Error shown in the Settings API.
-	 * @param string $field         Settings field name.
-	 * @return string
-	 */
-	private function sanitize_url_setting( $value, $fallback, $error_message, $field ) {
-		$url = esc_url_raw( trim( wp_unslash( (string) $value ) ) );
-
-		if ( '' === $url ) {
-			return '';
-		}
-
-		if ( ! $this->is_allowed_url( $url ) ) {
-			add_settings_error( self::OPTION_NAME, 'invalid_' . $field, $error_message, 'error' );
-			return (string) $fallback;
-		}
-
-		return substr( $url, 0, 2048 );
 	}
 
 	/**
@@ -577,27 +543,6 @@ final class ChattyBox_Plugin {
 		}
 
 		return substr( $locale, 0, 10 );
-	}
-
-	/**
-	 * Only permit secure remote URLs, plus local HTTP URLs for development.
-	 *
-	 * @param string $url URL to inspect.
-	 * @return bool
-	 */
-	private function is_allowed_url( $url ) {
-		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
-			return false;
-		}
-
-		$scheme = strtolower( $parts['scheme'] );
-		if ( 'https' === $scheme ) {
-			return true;
-		}
-
-		$local_hosts = array( 'localhost', '127.0.0.1', '::1' );
-		return 'http' === $scheme && in_array( strtolower( $parts['host'] ), $local_hosts, true );
 	}
 
 	/**
