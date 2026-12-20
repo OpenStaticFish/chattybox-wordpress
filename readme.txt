@@ -1,9 +1,9 @@
 === ChattyBox AI Chatbot ===
 Tags: ai chatbot, chatbot, customer support, documentation, knowledge base
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,10 @@ Sites using the default script keep their existing settings. If you used a previ
 2. A visitor asks about sticky posts in a WordPress demo and receives an answer linked to the public WordPress documentation article.
 
 == Changelog ==
+
+= 0.2.3 =
+* Match the directory's proposed plugin slug for translations.
+* Test compatibility with WordPress 7.2.
 
 = 0.2.2 =
 * Use only the official ChattyBox widget script. Pause installations using a different script until an administrator chooses to enable the hosted widget.

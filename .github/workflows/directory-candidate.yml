@@ -21,7 +21,7 @@ jobs:
           unzip -q dist/chattybox.zip -d dist
       - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         with:
-          build-dir: dist/chattybox
+          build-dir: dist/chattybox-ai-chatbot
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: directory-candidate-${{ github.event.pull_request.head.sha || github.sha }}

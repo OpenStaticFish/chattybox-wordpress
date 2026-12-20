@@ -148,14 +148,14 @@ final class ChattyBox_Plugin {
 
 		add_settings_section(
 			'chattybox_connection',
-			__( 'Connect your ChattyBox project', 'chattybox' ),
+			__( 'Connect your ChattyBox project', 'chattybox-ai-chatbot' ),
 			array( $this, 'render_connection_section' ),
 			self::PAGE_SLUG
 		);
 
 		add_settings_field(
 			'chattybox_enabled',
-			__( 'Enable chatbot', 'chattybox' ),
+			__( 'Enable chatbot', 'chattybox-ai-chatbot' ),
 			array( $this, 'render_enabled_field' ),
 			self::PAGE_SLUG,
 			'chattybox_connection'
@@ -163,7 +163,7 @@ final class ChattyBox_Plugin {
 
 		add_settings_field(
 			'chattybox_api_key',
-			__( 'Public widget API key', 'chattybox' ),
+			__( 'Public widget API key', 'chattybox-ai-chatbot' ),
 			array( $this, 'render_api_key_field' ),
 			self::PAGE_SLUG,
 			'chattybox_connection'
@@ -171,7 +171,7 @@ final class ChattyBox_Plugin {
 
 		add_settings_field(
 			'chattybox_locale',
-			__( 'Widget language override', 'chattybox' ),
+			__( 'Widget language override', 'chattybox-ai-chatbot' ),
 			array( $this, 'render_locale_field' ),
 			self::PAGE_SLUG,
 			'chattybox_connection'
@@ -185,8 +185,8 @@ final class ChattyBox_Plugin {
 	 */
 	public function add_settings_page() {
 		add_options_page(
-			__( 'ChattyBox AI Chatbot', 'chattybox' ),
-			__( 'ChattyBox', 'chattybox' ),
+			__( 'ChattyBox AI Chatbot', 'chattybox-ai-chatbot' ),
+			__( 'ChattyBox', 'chattybox-ai-chatbot' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_settings_page' )
@@ -212,7 +212,7 @@ final class ChattyBox_Plugin {
 			add_settings_error(
 				self::OPTION_NAME,
 				'custom_loader_removed',
-				__( 'Custom widget scripts are no longer supported. The widget is off. Review the hosted service before enabling it.', 'chattybox' ),
+				__( 'Custom widget scripts are no longer supported. The widget is off. Review the hosted service before enabling it.', 'chattybox-ai-chatbot' ),
 				'warning'
 			);
 		}
@@ -222,7 +222,7 @@ final class ChattyBox_Plugin {
 			add_settings_error(
 				self::OPTION_NAME,
 				'missing_connection',
-				__( 'Add the public widget API key before enabling ChattyBox.', 'chattybox' ),
+				__( 'Add the public widget API key before enabling ChattyBox.', 'chattybox-ai-chatbot' ),
 				'error'
 			);
 			$clean['enabled'] = false;
@@ -310,7 +310,7 @@ final class ChattyBox_Plugin {
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( $this->settings_url() ),
-			esc_html__( 'Settings', 'chattybox' )
+			esc_html__( 'Settings', 'chattybox-ai-chatbot' )
 		);
 
 		array_unshift( $links, $settings_link );
@@ -332,12 +332,12 @@ final class ChattyBox_Plugin {
 		$is_configured = '' !== $settings['api_key'];
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html__( 'ChattyBox AI Chatbot', 'chattybox' ); ?></h1>
+			<h1><?php echo esc_html__( 'ChattyBox AI Chatbot', 'chattybox-ai-chatbot' ); ?></h1>
 			<p>
 				<?php
 				esc_html_e(
 					'Connect this WordPress site to a ChattyBox project and load the source-cited chatbot on public pages, posts, and knowledge base content.',
-					'chattybox'
+					'chattybox-ai-chatbot'
 				);
 				?>
 			</p>
@@ -347,15 +347,15 @@ final class ChattyBox_Plugin {
 			<?php if ( ! $is_configured ) : ?>
 				<div class="notice notice-info">
 					<p>
-						<strong><?php echo esc_html__( 'One-time setup:', 'chattybox' ); ?></strong>
+						<strong><?php echo esc_html__( 'One-time setup:', 'chattybox-ai-chatbot' ); ?></strong>
 						<?php
 						esc_html_e(
 							"Create a ChattyBox project, index this site's public content, and copy the public widget key from Install.",
-							'chattybox'
+							'chattybox-ai-chatbot'
 						);
 						?>
 						<a href="https://chattybox.ai/docs/wordpress-chatbot-plugin/" target="_blank" rel="noopener noreferrer">
-							<?php echo esc_html__( 'Read the installation guide', 'chattybox' ); ?>
+							<?php echo esc_html__( 'Read the installation guide', 'chattybox-ai-chatbot' ); ?>
 						</a>
 					</p>
 				</div>
@@ -365,22 +365,22 @@ final class ChattyBox_Plugin {
 				<?php
 				settings_fields( self::SETTINGS_GROUP );
 				do_settings_sections( self::PAGE_SLUG );
-				submit_button( __( 'Save settings', 'chattybox' ) );
+				submit_button( __( 'Save settings', 'chattybox-ai-chatbot' ) );
 				?>
 			</form>
 
 			<hr />
-			<h2><?php echo esc_html__( 'Before you publish', 'chattybox' ); ?></h2>
+			<h2><?php echo esc_html__( 'Before you publish', 'chattybox-ai-chatbot' ); ?></h2>
 			<ol>
-				<li><?php echo esc_html__( 'Confirm the ChattyBox project has indexed the public WordPress content you want to support.', 'chattybox' ); ?></li>
-				<li><?php echo esc_html__( 'Test a real visitor question in the ChattyBox dashboard and verify its source citation.', 'chattybox' ); ?></li>
-				<li><?php echo esc_html__( 'Open a public page in an incognito window and confirm the launcher appears.', 'chattybox' ); ?></li>
+				<li><?php echo esc_html__( 'Confirm the ChattyBox project has indexed the public WordPress content you want to support.', 'chattybox-ai-chatbot' ); ?></li>
+				<li><?php echo esc_html__( 'Test a real visitor question in the ChattyBox dashboard and verify its source citation.', 'chattybox-ai-chatbot' ); ?></li>
+				<li><?php echo esc_html__( 'Open a public page in an incognito window and confirm the launcher appears.', 'chattybox-ai-chatbot' ); ?></li>
 			</ol>
 			<p>
 				<?php
 				esc_html_e(
 					'The public widget API key is safe to use in frontend markup. Do not paste a ChattyBox management credential here.',
-					'chattybox'
+					'chattybox-ai-chatbot'
 				);
 				?>
 			</p>
@@ -396,7 +396,7 @@ final class ChattyBox_Plugin {
 	public function render_connection_section() {
 		printf(
 			'<p>%s</p>',
-			esc_html__( 'ChattyBox is a hosted service that answers questions using content you index in your ChattyBox account. This plugin does not upload your WordPress database or sync posts.', 'chattybox' )
+			esc_html__( 'ChattyBox is a hosted service that answers questions using content you index in your ChattyBox account. This plugin does not upload your WordPress database or sync posts.', 'chattybox-ai-chatbot' )
 		);
 	}
 
@@ -416,15 +416,15 @@ final class ChattyBox_Plugin {
 				value="1"
 				<?php checked( $settings['enabled'], true ); ?>
 			/>
-			<?php echo esc_html__( 'Load the hosted ChattyBox widget for visitors', 'chattybox' ); ?>
+			<?php echo esc_html__( 'Load the hosted ChattyBox widget for visitors', 'chattybox-ai-chatbot' ); ?>
 		</label>
 		<p class="description">
-			<?php esc_html_e( 'When enabled with a key, visitors’ browsers load https://chattybox.ai/widget.js and contact the ChattyBox API for configuration before a question is asked. Questions, conversation identifiers, language and page context are sent to ChattyBox when visitors chat. Exclude sensitive pages or gate loading if visitor consent is required.', 'chattybox' ); ?>
-			<a href="https://chattybox.ai/privacy/"><?php esc_html_e( 'Privacy policy', 'chattybox' ); ?></a> ·
-			<a href="https://chattybox.ai/terms/"><?php esc_html_e( 'Terms of service', 'chattybox' ); ?></a>
+			<?php esc_html_e( 'When enabled with a key, visitors’ browsers load https://chattybox.ai/widget.js and contact the ChattyBox API for configuration before a question is asked. Questions, conversation identifiers, language and page context are sent to ChattyBox when visitors chat. Exclude sensitive pages or gate loading if visitor consent is required.', 'chattybox-ai-chatbot' ); ?>
+			<a href="https://chattybox.ai/privacy/"><?php esc_html_e( 'Privacy policy', 'chattybox-ai-chatbot' ); ?></a> ·
+			<a href="https://chattybox.ai/terms/"><?php esc_html_e( 'Terms of service', 'chattybox-ai-chatbot' ); ?></a>
 		</p>
 		<p class="description">
-			<?php esc_html_e( 'The hosted widget displays a linked “Powered by ChattyBox” footer on Free. Starter, Pro and Business can turn it off in ChattyBox under Customize → ChattyBox branding.', 'chattybox' ); ?>
+			<?php esc_html_e( 'The hosted widget displays a linked “Powered by ChattyBox” footer on Free. Starter, Pro and Business can turn it off in ChattyBox under Customize → ChattyBox branding.', 'chattybox-ai-chatbot' ); ?>
 		</p>
 		<?php
 	}
@@ -439,7 +439,7 @@ final class ChattyBox_Plugin {
 		$this->render_text_input(
 			'api_key',
 			$settings['api_key'],
-			__( 'Paste the public widget key from Install in your ChattyBox project.', 'chattybox' ),
+			__( 'Paste the public widget key from Install in your ChattyBox project.', 'chattybox-ai-chatbot' ),
 			'cb_pk_...'
 		);
 	}
@@ -454,7 +454,7 @@ final class ChattyBox_Plugin {
 		$this->render_text_input(
 			'locale',
 			$settings['locale'],
-			__( 'Optional. Use a two-letter language code such as en, fr, or de. Leave blank to detect the page or browser language.', 'chattybox' ),
+			__( 'Optional. Use a two-letter language code such as en, fr, or de. Leave blank to detect the page or browser language.', 'chattybox-ai-chatbot' ),
 			'en'
 		);
 	}
@@ -491,9 +491,9 @@ final class ChattyBox_Plugin {
 
 		$settings = self::get_settings();
 		if ( self::has_custom_loader( $settings ) ) {
-			$message = __( 'Your previous ChattyBox settings used a custom script. The widget is off. In Settings → ChattyBox, enable and save to use the official hosted widget, or leave it off and save. Clear any page cache to remove old widget tags.', 'chattybox' );
+			$message = __( 'Your previous ChattyBox settings used a custom script. The widget is off. In Settings → ChattyBox, enable and save to use the official hosted widget, or leave it off and save. Clear any page cache to remove old widget tags.', 'chattybox-ai-chatbot' );
 		} elseif ( $settings['enabled'] && '' === $settings['api_key'] ) {
-			$message = __( 'ChattyBox is enabled but still needs a public widget API key.', 'chattybox' );
+			$message = __( 'ChattyBox is enabled but still needs a public widget API key.', 'chattybox-ai-chatbot' );
 		} else {
 			return;
 		}
@@ -502,7 +502,7 @@ final class ChattyBox_Plugin {
 			'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
 			esc_html( $message ),
 			esc_url( $this->settings_url() ),
-			esc_html__( 'Open settings', 'chattybox' )
+			esc_html__( 'Open settings', 'chattybox-ai-chatbot' )
 		);
 	}
 
@@ -536,7 +536,7 @@ final class ChattyBox_Plugin {
 			add_settings_error(
 				self::OPTION_NAME,
 				'invalid_locale',
-				__( 'The language override must be a two-letter code such as en, fr, or de.', 'chattybox' ),
+				__( 'The language override must be a two-letter code such as en, fr, or de.', 'chattybox-ai-chatbot' ),
 				'error'
 			);
 			return (string) $fallback;
